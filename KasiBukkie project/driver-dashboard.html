@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Driver Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+</head>
+
+<body onload="checkLogin('driver')">
+
+  <nav class="navbar">
+    <div class="logo">Kasi<span>Bukkie</span></div>
+    <ul class="nav-links">
+      <li><a href="driver-dashboard.html">Dashboard</a></li>
+      <li><a href="wallet.html">Wallet & Ratings</a></li>
+	  <li><a href="setting.html">Settings</a></li>
+    </ul>
+   <button class="btn-logout" onclick="logout()">Logout</button>
+
+  </nav>
+
+  <div class="dashboard">
+    <h1>Driver Dashboard</h1>
+    <p>Welcome <strong id="user-name"></strong></p>
+
+    <!-- Online/Offline Toggle -->
+    <div class="status-toggle">
+      <button id="online-btn" class="btn btn-green" onclick="toggleOnline()">Go Online</button>
+      <button id="offline-btn" class="btn btn-red" onclick="toggleOffline()" style="display:none;">Go Offline</button>
+    </div>
+<div id="driver-map" style="height:400px; width:100%;"></div>
+
+    <!-- Jobs Table -->
+    <h2>Assigned Jobs</h2>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Job ID</th>
+            <th>Pickup</th>
+            <th>Drop Off</th>
+            <th>Vehicle</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="jobs-table"></tbody>
+      </table>
+    </div>
+
+    <!-- Trip Request Popup -->
+    <div id="trip-popup" class="popup" style="display:none;">
+      <h3>New Trip Request</h3>
+      <p>Pickup: <span id="popup-pickup"></span></p>
+      <p>Dropoff: <span id="popup-dropoff"></span></p>
+      <p>Passenger: <span id="popup-passenger"></span></p>
+      <p>Payment: <span id="popup-payment"></span></p>
+      <button class="btn btn-green" onclick="acceptTrip()">Accept</button>
+      <button class="btn btn-red" onclick="rejectTrip()">Cancel</button>
+    </div>
+
+    <!-- Heat Map -->
+    <h2>Heat Map</h2>
+    <div id="heatmap" style="height:300px; background:#eee;">
+      <p>High demand areas will appear here.</p>
+    </div>
+  </div>
+
+</body>
+</html>

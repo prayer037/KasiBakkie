@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>KasiBukkie Admin</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+</head>
+
+<body onload="checkAdmin()">
+
+  <nav class="navbar">
+    <div class="logo">
+      Kasi<span>Bukkie</span> 
+    </div>
+    <button class="btn-logout" onclick="logout()">Logout</button>
+  </nav>
+
+  <div class="dashboard">
+    <h1 class="dashboard-title">Admin Dashboard</h1>
+
+    <!-- Analytics Section -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-number" id="total-users">0</div>
+        <div class="stat-label">Total Users</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="total-bookings">0</div>
+        <div class="stat-label">Total Bookings</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="completed-jobs">0</div>
+        <div class="stat-label">Completed Jobs</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="active-drivers">0</div>
+        <div class="stat-label">Active Drivers</div>
+      </div>
+    </div>
+
+    <br>
+
+    <!-- Users Table -->
+    <h2>All Users</h2>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Docs Expiry</th>
+            <th>Vehicle Info</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="users-table"></tbody>
+      </table>
+    </div>
+
+    <br>
+
+    <!-- Bookings Table -->
+    <!-- Bookings Table -->
+<h2>All Bookings</h2>
+<div class="table-container">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Client</th>
+        <th>Pickup</th>
+        <th>Drop Off</th>
+        <th>Vehicle</th>
+        <th>Status</th>
+        <th>Driver</th>
+        <th>Payment</th>
+      </tr>
+    </thead>
+    <tbody id="admin-bookings-table"></tbody>
+  </table>
+</div>
+
+    <br>
+
+    <!-- Ratings Table -->
+    <h2>Driver Ratings</h2>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Driver</th>
+            <th>Average Rating</th>
+            <th>Feedback</th>
+          </tr>
+        </thead>
+        <tbody id="ratings-table"></tbody>
+      </table>
+    </div>
+
+    <br>
+
+    <!-- Disputes Table -->
+    <h2>Trip Disputes</h2>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Trip ID</th>
+            <th>Client</th>
+            <th>Driver</th>
+            <th>Issue</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="disputes-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+  function loadAdminData() {
+    // Users
+    let users = JSON.parse(localStorage.getItem("kasibukkie_users")) || [];
+    let usersTable = document.getElementById("users-table");
+    usersTable.innerHTML = "";
+    let activeDrivers = 0;
+
+    users.forEach(user => {
+      let docs = user.documents || {};
+      let vehicle = user.vehicle || {};
+      let expiredDocs = Object.values(docs).some(exp => exp && exp < new Date().toISOString().split("T")[0]);
+      let status = user.online ? "Online" : "Offline";
+      if(user.role === "driver" && user.online) activeDrivers++;
+
+      usersTable.innerHTML += `
+        <tr>
+          <td>${user.fullname}</td>
+          <td>${user.email}</td>
+          <td>${user.phone}</td>
+          <td>${user.role}</td>
+          <td>${status}</td>
+          <td>${expiredDocs ? "Expired ❌" : "Valid ✅"}</td>
+          <td>${vehicle.model || ""} ${vehicle.color || ""} ${vehicle.plate || ""}</td>
+          <td>
+            <button class="btn btn-red" onclick="deleteUser('${user.email}')">Delete</button>
+            ${expiredDocs ? `<button class="btn btn-dark" onclick="blockDriver('${user.email}')">Block</button>` : ""}
+          </td>
+        </tr>
+      `;
+    });
+
+    // Bookings
+    let bookings = JSON.parse(localStorage.getItem("kasibukkie_bookings")) || [];
+    let bookingsTable = document.getElementById("admin-bookings-table");
+    bookingsTable.innerHTML = "";
+    let completedCount = 0;
+
+    let drivers = users.filter(u => u.role === "driver");
+
+    bookings.forEach(booking => {
+      if (booking.status === "Delivered") completedCount++;
+
+      let driverOptions = drivers.map(d => 
+        `<option value="${d.fullname}" ${booking.driver === d.fullname ? "selected" : ""}>${d.fullname}</option>`
+      ).join("");
+
+      bookingsTable.innerHTML += `
+        <tr>
+          <td>${booking.bookingId}</td>
+          <td>${booking.customer}</td>
+          <td>${booking.pickup}</td>
+          <td>${booking.dropoff}</td>
+          <td>${booking.vehicle}</td>
+          <td>${booking.status}</td>
+          <td>
+            <select onchange="assignDriver('${booking.bookingId}', this.value)">
+              <option value="Not Assigned" ${booking.driver === "Not Assigned" ? "selected" : ""}>Not Assigned</option>
+              ${driverOptions}
+            </select>
+          </td>
+          <td>${booking.payment || "Cash"}</td>
+          <td>
+            <button class="btn btn-blue" onclick="updateJobStatus('${booking.bookingId}', 'Resolved')">Resolve</button>
+          </td>
+        </tr>
+      `;
+    });
+
+    // Ratings
+    let ratingsTable = document.getElementById("ratings-table");
+    ratingsTable.innerHTML = "";
+    users.filter(u => u.role === "driver").forEach(driver => {
+      ratingsTable.innerHTML += `
+        <tr>
+          <td>${driver.fullname}</td>
+          <td>${driver.avgRating ? driver.avgRating.toFixed(1) : "N/A"}</td>
+          <td>${driver.feedback ? driver.feedback.join("<br>") : ""}</td>
+        </tr>
+      `;
+    });
+
+    // Disputes
+    let disputes = JSON.parse(localStorage.getItem("kasibukkie_disputes")) || [];
+    let disputesTable = document.getElementById("disputes-table");
+    disputesTable.innerHTML = "";
+    disputes.forEach(d => {
+      disputesTable.innerHTML += `
+        <tr>
+          <td>${d.tripId}</td>
+          <td>${d.client}</td>
+          <td>${d.driver}</td>
+          <td>${d.issue}</td>
+          <td>${d.status}</td>
+          <td><button class="btn btn-blue" onclick="resolveDispute('${d.tripId}')">Mark Resolved</button></td>
+        </tr>
+      `;
+    });
+
+    // Analytics
+    document.getElementById("total-users").innerText = users.length;
+    document.getElementById("total-bookings").innerText = bookings.length;
+    document.getElementById("completed-jobs").innerText = completedCount;
+    document.getElementById("active-drivers").innerText = activeDrivers;
+  }
+
+  function deleteUser(email) {
+    let users = JSON.parse(localStorage.getItem("kasibukkie_users")) || [];
+    users = users.filter(u => u.email !== email);
+    localStorage.setItem("kasibukkie_users", JSON.stringify(users));
+    alert("User deleted.");
+    loadAdminData();
+  }
+
+  function blockDriver(email){
+    let users = JSON.parse(localStorage.getItem("kasibukkie_users")) || [];
+    const driver = users.find(u => u.email === email);
+    if(driver) driver.blocked = true;
+    localStorage.setItem("kasibukkie_users", JSON.stringify(users));
+    alert("Driver blocked due to expired documents.");
+    loadAdminData();
+  }
+
+  function assignDriver(bookingId, driverName) {
+    let bookings = JSON.parse(localStorage.getItem("kasibukkie_bookings")) || [];
+    const booking = bookings.find(b => b.bookingId === bookingId);
+    if (!

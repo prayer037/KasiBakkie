@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Wallet & Ratings</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+</head>
+
+<body onload="checkLogin('driver')">
+
+  <nav class="navbar">
+    <div class="logo">Kasi<span>Bukkie</span></div>
+    <ul class="nav-links">
+      <li><a href="driver-dashboard.html">Dashboard</a></li>
+      <li><a href="wallet.html">Wallet & Ratings</a></li>
+    </ul>
+    <button class="btn-logout" onclick="logout()">Logout</button>
+
+  </nav>
+
+  <div class="dashboard">
+    <h1>Wallet & Ratings</h1>
+
+    <!-- Wallet -->
+    <div class="wallet">
+      <h2>Wallet</h2>
+      <p>Total Completed Jobs: <span id="completed-jobs">0</span></p>
+      <p>Total Earnings: R<span id="total-earnings">0</span></p>
+    </div>
+
+    <!-- Ratings -->
+    <div class="ratings">
+      <h2>Ratings</h2>
+      <p>Average Rating: ⭐ <span id="driver-rating">0</span></p>
+      <div id="rating-feedback">
+        <!-- Client feedback can be listed here -->
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

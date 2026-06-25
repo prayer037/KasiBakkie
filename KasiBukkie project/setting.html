@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Driver Settings</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+</head>
+
+<body onload="checkLogin('driver')">
+
+  <nav class="navbar">
+    <div class="logo">Kasi<span>Bukkie</span></div>
+    <ul class="nav-links">
+      <li><a href="driver-dashboard.html">Dashboard</a></li>
+      <li><a href="wallet.html">Wallet & Ratings</a></li>
+      <li><a href="settings.html">Settings</a></li>
+    </ul>
+    <button class="btn-logout" onclick="logout()">Logout</button>
+
+  </nav>
+
+  <div class="dashboard">
+    <h1>Driver Settings</h1>
+
+    <!-- Documents Upload -->
+    <h2>Documents</h2>
+    <p>Upload required documents. Expired documents will block your account until updated.</p>
+    <div class="form-group">
+      <label>ID Document</label>
+      <input type="file" id="id-doc">
+      <input type="date" id="id-expiry">
+    </div>
+    <div class="form-group">
+      <label>Driver’s License</label>
+      <input type="file" id="license-doc">
+      <input type="date" id="license-expiry">
+    </div>
+    <div class="form-group">
+      <label>PDP (Professional Driving Permit)</label>
+      <input type="file" id="pdp-doc">
+      <input type="date" id="pdp-expiry">
+    </div>
+    <div class="form-group">
+      <label>Car Papers</label>
+      <input type="file" id="car-doc">
+      <input type="date" id="car-expiry">
+    </div>
+    <button class="btn btn-blue" onclick="saveDocuments()">Save Documents</button>
+
+    <!-- Vehicle Info -->
+    <h2>Vehicle Information</h2>
+    <div class="form-group">
+      <label>Car Model</label>
+      <input type="text" id="vehicle-model">
+    </div>
+    <div class="form-group">
+      <label>Color</label>
+      <input type="text" id="vehicle-color">
+    </div>
+    <div class="form-group">
+      <label>Plate Number</label>
+      <input type="text" id="vehicle-plate">
+    </div>
+    <button class="btn btn-blue" onclick="saveVehicleInfo()">Save Vehicle Info</button>
+
+    <!-- Support -->
+    <h2>Support</h2>
+    <button class="btn btn-yellow" onclick="openChat()">Chat with Support</button>
+    <button class="btn btn-red" onclick="reportIssue()">Report Issue</button>
+    <button class="btn btn-dark" onclick="disputeTrip()">Trip Dispute</button>
+  </div>
+
+  <script>
+    function saveDocuments(){
+      const docs = {
+        idExpiry: document.getElementById("id-expiry").value,
+        licenseExpiry: document.getElementById("license-expiry").value,
+        pdpExpiry: document.getElementById("pdp-expiry").value,
+        carExpiry: document.getElementById("car-expiry").value
+      };
+      localStorage.setItem("driver_documents", JSON.stringify(docs));
+      alert("Documents saved. Expiry dates will be checked.");
+    }
+
+    function saveVehicleInfo(){
+      const vehicle = {
+        model: document.getElementById("vehicle-model").value,
+        color: document.getElementById("vehicle-color").value,
+        plate: document.getElementById("vehicle-plate").value
+      };
+      localStorage.setItem("driver_vehicle", JSON.stringify(vehicle));
+      alert("Vehicle info saved. Passengers will see this info.");
+    }
+
+    function checkDocuments(){
+      const docs = JSON.parse(localStorage.getItem("driver_documents")) || {};
+      const today = new Date().toISOString().split("T")[0];
+      for(let key in docs){
+        if(docs[key] && docs[key] < today){
+          alert("Your " + key + " has expired. Please update to continue driving.");
+          // Block driver actions until updated
+        }
+      }
+    }
+
+    function openChat(){
+      alert("Support chat opened (placeholder).");
+    }
+
+    function reportIssue(){
+      alert("Issue reported to admin.");
+    }
+
+    function disputeTrip(){
+      alert("Trip dispute submitted.");
+    }
+
+    window.onload = function(){
+      checkLogin('driver');
+      checkDocuments();
+    }
+  </script>
+
+</body>
+</html>

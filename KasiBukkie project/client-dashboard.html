@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Client Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+</head>
+
+<body onload="checkLogin('client')">
+
+  <nav class="navbar">
+    <div class="logo">
+      Kasi<span>Bukkie</span> 
+    </div>
+	<ul class="nav-links">
+    
+	  <li><a href="settings.html">Settings</a></li>
+    </ul>
+     <button class="btn-logout" onclick="logout()">Logout</button>
+  </nav>
+
+  <div class="dashboard">
+    <h1 class="dashboard-title">
+      Welcome, <span id="user-name"></span>
+    </h1>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-number">Client</div>
+        <div class="stat-label">Account Type</div>
+      </div>
+    </div>
+<div id="client-map" style="height:400px; width:100%;"></div>
+<script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY"></script>
+
+    <!-- Booking Form -->
+    <h2>Create Booking</h2>
+    <br>
+    <div class="card">
+      <div class="form-group">
+        <label>Pickup Location</label>
+        <input type="text" id="pickup" class="form-control">
+      </div>
+
+      <div class="form-group">
+        <label>Drop Off Location</label>
+        <input type="text" id="dropoff" class="form-control">
+      </div>
+
+      <div class="form-group">
+        <label>Vehicle Type</label>
+        <select id="vehicle" class="form-control">
+          <option value="">Select Vehicle</option>
+          <option>Bakkie</option>
+          <option>Large Bakkie</option>
+          <option>Truck</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Payment Method</label>
+        <select id="payment" class="form-control">
+          <option value="Cash">Cash</option>
+          <option value="Card">Card</option>
+        </select>
+      </div>
+
+      <button class="btn btn-yellow" onclick="createBooking()">Create Booking</button>
+    </div>
+
+    <br>
+
+   
+
+
+    <br>
+
+    <!-- Bookings Table -->
+    <h2>My Bookings</h2>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Pickup</th>
+            <th>Drop Off</th>
+            <th>Vehicle</th>
+            <th>Status</th>
+            <th>Driver</th>
+            <th>Payment</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="bookings-table">
+          <!-- Bookings will load here -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+<!-- Rating Popup -->
+<div id="rating-popup" class="popup" style="display:none;">
+  <h3>Rate Your Driver</h3>
+  <p>Driver: <span id="rating-driver-name"></span></p>
+
+  <div class="star-rating" id="star-rating">
+    <span class="star" data-value="1">★</span>
+    <span class="star" data-value="2">★</span>
+    <span class="star" data-value="3">★</span>
+    <span class="star" data-value="4">★</span>
+    <span class="star" data-value="5">★</span>
+  </div>
+
+  <input type="hidden" id="rating-score">
+
+  <label for="rating-feedback">Feedback</label>
+  <input type="text" id="rating-feedback" placeholder="Write feedback...">
+
+  <button class="btn btn-blue" onclick="submitRating()">Submit Rating</button>
+</div>
+
+  <script>
+    // Load bookings with history + cancel option
+    function loadBookings() {
+      const tableBody = document.getElementById("bookings-table");
+      if (!tableBody) return;
+
+      const currentUser = JSON.parse(localStorage.getItem("kasibukkie_current_user"));
+      let bookings = JSON.parse(localStorage.getItem("kasibukkie_bookings")) || [];
+
+      tableBody.innerHTML = "";
+
+      // Separate by status
+      let pending = bookings.filter(b => b.customerEmail === currentUser.email && b.status === "Pending");
+      let active = bookings.filter(b => b.customerEmail === currentUser.email && (b.status === "Accepted" || b.status === "On Route"));
+      let delivered = bookings.filter(b => b.customerEmail === currentUser.email && b.status === "Delivered");
+      let cancelled = bookings.filter(b => b.customerEmail === currentUser.email && b.status === "Cancelled");
+
+      function renderSection(title, list) {
+        if(list.length > 0){
+          tableBody.innerHTML += `<tr><td colspan="8" style="font-weight:bold; text-align:center;">${title}</td></tr>`;
+          list.forEach(booking => {
+            let action = "";
+            if (booking.status === "Pending") {
+              action = `<button class="btn btn-red" onclick="cancelBooking('${booking.bookingId}')">Cancel</button>`;
+            } else if (booking.status === "Delivered") {
+              action = "Completed ✅";
+            } else if (booking.status === "Cancelled") {
+              action = "Cancelled ❌";
+            } else {
+              action = "In Progress...";
+            }
+
+            tableBody.innerHTML += `
+              <tr>
+                <td>${booking.bookingId}</td>
+                <td>${booking.pickup}</td>
+                <td>${booking.dropoff}</td>
+                <td>${booking.vehicle}</td>
+                <td>${booking.status}</td>
+                <td>${booking.driver}</td>
+                <td>${booking.payment || "Cash"}</td>
+                <td>${action}</td>
+              </tr>
+            `;
+          });
+        }
+      }
+
+      renderSection("Pending Bookings", pending);
+      renderSection("Active Bookings", active);
+      renderSection("Delivered Bookings", delivered);
+      renderSection("Cancelled Bookings", cancelled);
+    }
+
+    function cancelBooking(bookingId) {
+      let bookings = JSON.parse(localStorage.getItem("kasibukkie_bookings")) || [];
+      const booking = bookings.find(b => b.bookingId === bookingId);
+      if (!booking) return;
+
+      if(booking.status === "Delivered"){
+        alert("You cannot cancel a completed booking.");
+        return;
+      }
+
+      booking.status = "Cancelled";
+      localStorage.setItem("kasibukkie_bookings", JSON.stringify(bookings));
+      alert("Booking cancelled.");
+      loadBookings();
+    }
+
+    // Show nearby drivers (basic list, can extend with rates later)
+    function showNearbyDrivers(){
+      let users = JSON.parse(localStorage.getItem("kasibukkie_users")) || [];
+      let drivers = users.filter(u => u.role === "driver");
+
+      const driverList = document.getElementById("nearby-drivers");
+      if(!driverList) return;
+
+      driverList.innerHTML = "";
+      if(drivers.length === 0){
+        driverList.innerHTML = "<li>No drivers available nearby.</li>";
+      } else {
+        drivers.forEach(d => {
+          driverList.innerHTML += `<li>${d.fullname} - ${d.phone}</li>`;
+        });
+      }
+    }
+
+    window.onload = function(){
+      loadBookings();
+      showNearbyDrivers();
+    }
+  </script>
+
+</body>
+</html>

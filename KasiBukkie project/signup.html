@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign Up - KasiBukkie</title>
+
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+
+</head>
+<body>
+
+<nav class="navbar">
+
+<a href="index.html" class="logo">
+Kasi<span>Bukkie</span> 
+</a>
+
+<div class="nav-buttons">
+<a href="login.html" class="btn btn-outline">Login</a>
+</div>
+
+</nav>
+
+<div class="auth-container">
+
+<div class="auth-box">
+
+<h2 class="auth-title">
+Create Account
+</h2>
+
+<div class="role-select">
+
+<div
+id="client-card"
+class="role-card active"
+onclick="selectRole('client')">
+
+👤<br><br>
+Client
+
+</div>
+
+<div
+id="driver-card"
+class="role-card"
+onclick="selectRole('driver')">
+
+🚛<br><br>
+Driver
+
+</div>
+
+</div>
+
+<div class="form-group">
+<label>Full Name</label>
+<input type="text" id="fullname" class="form-control">
+</div>
+
+<div class="form-group">
+<label>Email</label>
+<input type="email" id="email" class="form-control">
+</div>
+
+<div class="form-group">
+<label>Phone Number</label>
+<input type="text" id="phone" class="form-control">
+</div>
+
+<div class="form-group">
+<label>Password</label>
+<input type="password" id="password" class="form-control">
+</div>
+
+<button
+class="btn btn-yellow"
+style="width:100%;"
+onclick="registerUser()">
+
+Create Account
+
+</button>
+
+<br><br>
+
+<p style="text-align:center;">
+Already have an account?
+
+<a href="login.html">
+Login
+</a>
+
+</p>
+
+</div>
+
+</div>
+
+</body>
+</html>
